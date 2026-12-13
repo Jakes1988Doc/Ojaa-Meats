@@ -1343,10 +1343,24 @@ function dismissCurtain(reason){
   setTimeout(()=> el.remove(), 500);
 }
 
+/* ------------------------------------------------------------------ *
+ * PRE-ORDERS — OFF
+ *
+ * Set PREORDER_ENABLED back to true (and move the season dates) to take
+ * pre-orders again. While it is false nothing pre-order related is built
+ * or shown: no Christmas banner, no mode switch, no tickbox at checkout,
+ * and every order goes through as an ordinary one.
+ *
+ * NOTE: this only governs the SHOP. Pre-orders already placed are still
+ * tagged PRE-ORDER in the Line items sheet and the server still keeps
+ * them out of today's stock. Do not remove that.
+ * ------------------------------------------------------------------ */
+const PREORDER_ENABLED = false;
 const PREORDER_SEASON = { from: '2026-10-01', to: '2026-12-24' };
 let PREORDER_MODE = false;
 
 function preorderSeasonOpen(){
+  if(!PREORDER_ENABLED) return false;
   const today = new Date().toISOString().slice(0, 10);
   return today >= PREORDER_SEASON.from && today <= PREORDER_SEASON.to;
 }
@@ -2636,6 +2650,7 @@ function showPreorderBar(on){
 }
 
 function setPreorderMode(on, opts){
+  if(!PREORDER_ENABLED) on = false;   // nothing can switch it on while off
   const quiet = opts && opts.quiet;
   PREORDER_MODE = !!on;
   try { sessionStorage.setItem(PREORDER_KEY, PREORDER_MODE ? '1' : '0'); } catch { /* not essential */ }
@@ -2691,6 +2706,15 @@ function setPreorderMode(on, opts){
   const box   = document.querySelector('#preorderBox');
   const field = document.querySelector('#notesField');
   const label = document.querySelector('#notesLabel');
+
+  // Switched off: take the tickbox out of the form altogether, so it can
+  // neither be seen nor submitted. The notes field keeps its normal label.
+  if(!PREORDER_ENABLED){
+    const row = box && box.closest('.preorder-row');
+    if(row) row.remove();
+    return;
+  }
+
   if(!box || !field || !label) return;
 
   const NORMAL = { text:'Order notes (optional)',
