@@ -34,6 +34,47 @@
 }
 
 /* ------------------------------------------------------------------ *
+ * CLOSED FOR THE SEASON
+ * Shown whenever Control!C5 on the Google Sheet reads "Off". The menu
+ * stays browsable; everything that takes an order is switched off.
+ * ------------------------------------------------------------------ */
+.closed-card{
+  background:linear-gradient(170deg,#1b1309 0%,var(--card) 70%);
+  border:1px solid var(--gold);border-radius:14px;
+  padding:26px 22px;margin:0 0 22px;text-align:center;
+}
+.closed-card .kicker{
+  margin:0 0 12px;font-size:11.5px;font-weight:800;letter-spacing:.16em;
+  color:var(--gold);text-transform:uppercase;
+}
+.closed-card h2{
+  font-family:Georgia,serif;font-size:clamp(23px,5.6vw,30px);line-height:1.2;
+  margin:0 0 14px;color:var(--gold2);
+}
+.closed-card p{margin:0 0 12px;color:var(--cream);font-size:15.5px;line-height:1.62}
+.closed-card p:last-child{margin-bottom:0}
+.closed-card .wa{
+  margin:18px 0 0;padding:15px 16px;border-radius:11px;
+  background:rgba(227,173,50,.09);border:1px solid var(--border);
+}
+.closed-card .wa strong{color:var(--gold2)}
+.closed-card .wa-btn{
+  display:inline-block;margin-top:12px;padding:12px 22px;min-height:46px;line-height:22px;
+  background:var(--gold);color:#1a1206;border-radius:9px;
+  font-weight:800;font-size:14.5px;text-decoration:none;
+}
+.closed-card .footnote{
+  margin-top:18px;padding-top:14px;border-top:1px solid var(--border);
+  color:var(--muted);font-size:13px;
+}
+/* Nothing orderable while we are closed. */
+body.shop-closed .product-card button,
+body.shop-closed .qty{pointer-events:none;opacity:.4}
+body.shop-closed #stickyOrder,
+body.shop-closed #headerCartBtn,
+body.shop-closed #cartPanel{display:none !important}
+
+/* ------------------------------------------------------------------ *
  * BOOT CURTAIN
  * Holds the shop back until the server has confirmed today's prices
  * and stock. It is in the HTML, not built by script, so it covers the
@@ -1356,6 +1397,11 @@ function dismissCurtain(reason){
  * them out of today's stock. Do not remove that.
  * ------------------------------------------------------------------ */
 const PREORDER_ENABLED = false;
+
+/* Paste the WhatsApp group invite link between the quotes to turn the
+   button on the closed notice into a real link. Left empty, the notice
+   still mentions the group but shows no button. */
+const WHATSAPP_GROUP_URL = '';
 const PREORDER_SEASON = { from: '2026-10-01', to: '2026-12-24' };
 let PREORDER_MODE = false;
 
@@ -1874,10 +1920,41 @@ async function loadLiveMenu(){
 }
 
 function showClosedBanner(){
-  const bar = document.createElement('div');
-  bar.style.cssText='background:var(--red);color:#fff;padding:12px 16px;text-align:center;font-weight:700';
-  bar.textContent='We are not taking online orders right now — please call Ross on 082 617 9993.';
-  document.body.insertBefore(bar, document.body.firstChild);
+  if(document.querySelector('.closed-card')) return;   // only ever one
+  document.body.classList.add('shop-closed');
+
+  const wrap = document.createElement('section');
+  wrap.className = 'closed-card';
+  wrap.setAttribute('role','status');
+  wrap.innerHTML =
+    '<p class="kicker">Closed for the festive season</p>' +
+    '<h2>The knives are down and the braai has cooled.</h2>' +
+    '<p>Thank you for a cracking year \u2014 you have kept us grinding, spicing and ' +
+    'hanging biltong since January, and we are grateful for every order.</p>' +
+    '<p>Ojaa\u2019s is away for Christmas. We will be back behind the block in ' +
+    '<strong>January</strong>, knives sharpened and the cold room full.</p>' +
+    '<div class="wa">' +
+      '<strong>Keep an eye on the WhatsApp group.</strong><br>' +
+      'That is where we will post the moment we are cutting again \u2014 ' +
+      'first batch of wors, first biltong off the rack.' +
+      (WHATSAPP_GROUP_URL
+        ? '<br><a class="wa-btn" href="' + WHATSAPP_GROUP_URL + '" target="_blank" rel="noopener">Join the WhatsApp group</a>'
+        : '') +
+    '</div>' +
+    '<p class="footnote">The menu below is still here to browse. ' +
+    'Ordering opens again when we do.</p>';
+
+  const grid = document.querySelector('#productGrid');
+  if(grid && grid.parentNode) grid.parentNode.insertBefore(wrap, grid);
+  else document.body.insertBefore(wrap, document.body.firstChild);
+
+  // The hero invites people to order; while we are closed it must not.
+  const heroMsg = document.querySelector('.hero-message p');
+  if(heroMsg) heroMsg.textContent =
+    'We are closed for the festive season and back in January. ' +
+    'The full menu is below to browse \u2014 ordering reopens when we do.';
+  const heroCta = document.querySelector('.hero-btn');
+  if(heroCta) heroCta.textContent = 'SEE THE MENU \u2193';
 }
 function showMenuError(){
   // Leave the catalogue visible — just warn that stock/prices could not be checked.
@@ -2264,6 +2341,8 @@ function renderProducts(){
     }
 
     card.querySelector('.add-btn').onclick=()=>{
+      // Closed for the season: nothing goes in a basket, however it is clicked.
+      if(!SHOP_OPEN) return;
       const variant=card.dataset.variant||'';
       const st=stockFor(p,variant);
       if(!st.unknown && !st.inStock){ announce(`${p.name} is out of stock.`); return; }
