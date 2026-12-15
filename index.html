@@ -53,15 +53,9 @@
 }
 .closed-card p{margin:0 0 12px;color:var(--cream);font-size:15.5px;line-height:1.62}
 .closed-card p:last-child{margin-bottom:0}
-.closed-card .wa{
-  margin:18px 0 0;padding:15px 16px;border-radius:11px;
-  background:rgba(227,173,50,.09);border:1px solid var(--border);
-}
-.closed-card .wa strong{color:var(--gold2)}
-.closed-card .wa-btn{
-  display:inline-block;margin-top:12px;padding:12px 22px;min-height:46px;line-height:22px;
-  background:var(--gold);color:#1a1206;border-radius:9px;
-  font-weight:800;font-size:14.5px;text-decoration:none;
+.closed-card .blessing{
+  margin:20px 0 0;font-family:Georgia,serif;font-size:clamp(18px,4.4vw,21px);
+  color:var(--gold2);font-style:italic;
 }
 .closed-card .footnote{
   margin-top:18px;padding-top:14px;border-top:1px solid var(--border);
@@ -1397,11 +1391,6 @@ function dismissCurtain(reason){
  * them out of today's stock. Do not remove that.
  * ------------------------------------------------------------------ */
 const PREORDER_ENABLED = false;
-
-/* Paste the WhatsApp group invite link between the quotes to turn the
-   button on the closed notice into a real link. Left empty, the notice
-   still mentions the group but shows no button. */
-const WHATSAPP_GROUP_URL = '';
 const PREORDER_SEASON = { from: '2026-10-01', to: '2026-12-24' };
 let PREORDER_MODE = false;
 
@@ -1931,18 +1920,11 @@ function showClosedBanner(){
     '<h2>The knives are down and the braai has cooled.</h2>' +
     '<p>Thank you for a cracking year \u2014 you have kept us grinding, spicing and ' +
     'hanging biltong since January, and we are grateful for every order.</p>' +
-    '<p>Ojaa\u2019s is away for Christmas. We will be back behind the block in ' +
-    '<strong>January</strong>, knives sharpened and the cold room full.</p>' +
-    '<div class="wa">' +
-      '<strong>Keep an eye on the WhatsApp group.</strong><br>' +
-      'That is where we will post the moment we are cutting again \u2014 ' +
-      'first batch of wors, first biltong off the rack.' +
-      (WHATSAPP_GROUP_URL
-        ? '<br><a class="wa-btn" href="' + WHATSAPP_GROUP_URL + '" target="_blank" rel="noopener">Join the WhatsApp group</a>'
-        : '') +
-    '</div>' +
+    '<p>Ojaa\u2019s is away for Christmas. We will be back behind the block on ' +
+    '<strong>Tuesday 12 January</strong>, knives sharpened and the cold room full.</p>' +
+    '<p class="blessing">Have a blessed festive season.</p>' +
     '<p class="footnote">The menu below is still here to browse. ' +
-    'Ordering opens again when we do.</p>';
+    'Ordering opens again on 12 January.</p>';
 
   const grid = document.querySelector('#productGrid');
   if(grid && grid.parentNode) grid.parentNode.insertBefore(wrap, grid);
@@ -1951,7 +1933,7 @@ function showClosedBanner(){
   // The hero invites people to order; while we are closed it must not.
   const heroMsg = document.querySelector('.hero-message p');
   if(heroMsg) heroMsg.textContent =
-    'We are closed for the festive season and back in January. ' +
+    'We are closed for the festive season and back on 12 January. ' +
     'The full menu is below to browse \u2014 ordering reopens when we do.';
   const heroCta = document.querySelector('.hero-btn');
   if(heroCta) heroCta.textContent = 'SEE THE MENU \u2193';
